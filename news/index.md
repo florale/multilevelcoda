@@ -6,6 +6,12 @@
 
 - [`update.brmcoda()`](https://florale.github.io/multilevelcoda/reference/update.brmcoda.md)
   method did not correctly use `newdata`. This is now fixed.
+- [`substitution()`](https://florale.github.io/multilevelcoda/reference/substitution.md)
+  with `type = "one-to-all"` failed with “Supplied 2 items to be
+  assigned to N items of column ‘To’” for `ref = "clustermean"` and for
+  multiple `delta` values
+  ([\#11](https://github.com/florale/multilevelcoda/issues/11)). This is
+  now fixed.
 
 #### New Features
 
