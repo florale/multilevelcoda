@@ -619,7 +619,7 @@ NULL
 
     # useful information for the final results
     d1[, From := rep(sub_from_var, length.out = nrow(d1))]
-    d1[, To := sub_to_var]
+    d1[, To := rep(sub_to_var, length.out = nrow(d1))]
     d1[, Delta := as.numeric(Delta)]
     d1[, Level := level]
     d1[, Reference := ref]
@@ -825,7 +825,7 @@ NULL
 
         # useful information for the final results
         d1[, From := rep(sub_from_var, length.out = nrow(sub_delta_j))[k]]
-        d1[, To := sub_to_var]
+        d1[, To := rep(sub_to_var, length.out = nrow(sub_delta_j))[k]]
         d1[, Delta := as.numeric(Delta)]
         d1[, Level := level]
         d1[, Reference := ref]
@@ -996,7 +996,7 @@ NULL
 
         # useful information for the final results
         d1[, From := rep(sub_from_var, length.out = nrow(sub_delta_j))[k]]
-        d1[, To := sub_to_var]
+        d1[, To := rep(sub_to_var, length.out = nrow(sub_delta_j))[k]]
         d1[, Delta := as.numeric(Delta)]
         d1[, Level := level]
         d1[, Reference := ref]
@@ -1170,7 +1170,7 @@ NULL
 
         # useful information for the final results
         d1[, From := rep(sub_from_var, length.out = nrow(sub_delta_j))[k]]
-        d1[, To := sub_to_var]
+        d1[, To := rep(sub_to_var, length.out = nrow(sub_delta_j))[k]]
         d1[, Delta := as.numeric(Delta)]
         d1[, Level := level]
         d1[, Reference := ref]

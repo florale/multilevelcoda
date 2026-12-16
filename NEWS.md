@@ -3,6 +3,7 @@
 ### Bug Fixes
 
 * `update.brmcoda()` method did not correctly use `newdata`. This is now fixed.
+* `substitution()` with `type = "one-to-all"` failed with "Supplied 2 items to be assigned to N items of column 'To'" for `ref = "clustermean"` and for multiple `delta` values (#11). This is now fixed.
 
 ### New Features
 * `pp_check()` method now supports checking compositional outcome distributions on their response scale, via `scale = "response"` argument.

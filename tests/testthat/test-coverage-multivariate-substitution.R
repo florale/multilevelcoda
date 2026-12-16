@@ -178,6 +178,25 @@ test_that("build.rg user-reference validation branches are exercised", {
   )
 })
 
+expect_one_to_all_labels <- function(out, parts) {
+  flatten_dt <- function(x) {
+    if (data.table::is.data.table(x)) list(x)
+    else if (is.list(x)) do.call(c, lapply(x, flatten_dt))
+    else list()
+  }
+  tabs <- flatten_dt(out)
+  expect_gt(length(tabs), 0L)
+  for (tab in tabs) {
+    expect_s3_class(tab, "data.table")
+    expect_gt(nrow(tab), 0L)
+    expect_true(all(c("Delta", "From", "To", "Level", "Reference") %in% names(tab)))
+    expect_false(anyNA(tab$From))
+    expect_false(anyNA(tab$To))
+    expect_true(all(c(tab$From, tab$To) %in% c(parts, "remaining")))
+    expect_true(all(tab$From == "remaining" | tab$To == "remaining"))
+  }
+}
+
 test_that("multivariate simple substitution wrappers cover raw response and linear paths", {
   raw_between <- bsub(
     fit_mv_between,
@@ -238,26 +257,28 @@ test_that("multivariate simple substitution wrappers cover raw response and line
 
   expect_length(linear_between[[1]], 2L)
   expect_true(all(names(linear_between[[1]]) %in% c("z1_2", "z2_2")))
-  suppressWarnings(
-    expect_error(
-      sub(
-        fit_mv_agg,
-        delta = 1:2,
-        parts = parts_x,
-        base = pair_base,
-        type = "one-to-all",
-        summary = FALSE,
-        aorg = FALSE,
-        at = list(Female = c(0, 1)),
-        scale = "response",
-        cores = 1
-      ),
-      "Supplied 2 items"
+  one_to_all_sub <- suppressWarnings(
+    sub(
+      fit_mv_agg,
+      delta = 1:2,
+      parts = parts_x,
+      base = pair_base,
+      type = "one-to-all",
+      summary = FALSE,
+      aorg = FALSE,
+      at = list(Female = c(0, 1)),
+      scale = "response",
+      cores = 1
     )
+  )
+  expect_raw_sub_output(one_to_all_sub)
+  expect_one_to_all_labels(
+    lapply(one_to_all_sub, function(x) lapply(x, `[[`, "posterior")),
+    parts_x
   )
 })
 
-test_that("multivariate margin wrappers cover raw outputs and one-to-all failures", {
+test_that("multivariate margin wrappers cover raw outputs and one-to-all outputs", {
   raw_bmargin <- bsubmargin(
     fit_pair_bw,
     delta = 1:2,
@@ -296,49 +317,43 @@ test_that("multivariate margin wrappers cover raw outputs and one-to-all failure
   expect_true(all(c("Delta", "From", "To", "Level", "Reference") %in% names(raw_wmargin[[1]][[1]])))
   expect_true(all(c("Delta", "From", "To", "Level", "Reference") %in% names(raw_smargin[[1]][[1]])))
 
-  suppressWarnings(
-    expect_error(
-      bsubmargin(
-        fit_pair_bw,
-        delta = 1:2,
-        parts = parts_x,
-        base = pair_base,
-        type = "one-to-all",
-        summary = FALSE,
-        scale = "response",
-        cores = 1
-      ),
-      "Supplied 2 items"
+  one_to_all_bsubmargin <- suppressWarnings(
+    bsubmargin(
+      fit_pair_bw,
+      delta = 1:2,
+      parts = parts_x,
+      base = pair_base,
+      type = "one-to-all",
+      summary = FALSE,
+      scale = "response",
+      cores = 1
     )
   )
-  suppressWarnings(
-    expect_error(
-      wsubmargin(
-        fit_pair_bw,
-        delta = 1:2,
-        parts = parts_x,
-        base = pair_base,
-        type = "one-to-all",
-        summary = FALSE,
-        scale = "response",
-        cores = 1
-      ),
-      "Supplied 2 items"
+  expect_one_to_all_labels(one_to_all_bsubmargin, parts_x)
+  one_to_all_wsubmargin <- suppressWarnings(
+    wsubmargin(
+      fit_pair_bw,
+      delta = 1:2,
+      parts = parts_x,
+      base = pair_base,
+      type = "one-to-all",
+      summary = FALSE,
+      scale = "response",
+      cores = 1
     )
   )
-  suppressWarnings(
-    expect_error(
-      submargin(
-        fit_pair_agg,
-        delta = 1:2,
-        parts = parts_x,
-        base = pair_base,
-        type = "one-to-all",
-        summary = FALSE,
-        scale = "response",
-        cores = 1
-      ),
-      "Supplied 2 items"
+  expect_one_to_all_labels(one_to_all_wsubmargin, parts_x)
+  one_to_all_submargin <- suppressWarnings(
+    submargin(
+      fit_pair_agg,
+      delta = 1:2,
+      parts = parts_x,
+      base = pair_base,
+      type = "one-to-all",
+      summary = FALSE,
+      scale = "response",
+      cores = 1
     )
   )
+  expect_one_to_all_labels(one_to_all_submargin, parts_x)
 })
