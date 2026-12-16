@@ -21,10 +21,8 @@ The current developmental version can be downloaded from github via
 
 ``` r
 
-if (!requireNamespace("remotes")) {
-  install.packages("remotes")
-}
-remotes::install_github("florale/multilevelcoda")
+# install.packages("pak")
+pak::pak("florale/multilevelcoda")
 ```
 
 Because multilevelcoda is built on brms, which is based on Stan, a C++
